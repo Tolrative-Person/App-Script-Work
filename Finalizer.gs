@@ -3,31 +3,118 @@
  * finalizer.gs
  * ------------------------------------------------------------
  * Finalizes today's generated schedule.
- * Version : 2.2
+ * Reads edited Schedule_Preview instead of cached schedule.
  * ============================================================
  */
 
 const Finalizer = (() => {
 
-  const TASK_LABELS = {
+  /**
+   * Reads Schedule_Preview and rebuilds schedule object
+   */
+  function buildScheduleFromPreview() {
 
-    girlsPickup: "Girls Pickup",
+    const sheet =
+      SpreadsheetApp
+        .getActiveSpreadsheet()
+        .getSheetByName(
+          SHEETS.SCHEDULE_PREVIEW
+        );
 
-    boysPickup: "Boys Pickup",
+    if (!sheet) {
 
-    nearDelivery: "BH1 & BH2 Delivery",
+      throw new Error(
+        "Schedule_Preview sheet not found."
+      );
 
-    farDelivery: "OMV & GIRLS Delivery",
+    }
 
-    washing: "Washing",
+    const values =
+      sheet.getDataRange().getValues();
 
-    ironing: "Ironing",
+    if (values.length <= 1) {
 
-    folding: "Folding"
+      throw new Error(
+        "Schedule Preview is empty."
+      );
 
-  };
+    }
+
+    const schedule = {
+
+      girlsPickup: [],
+
+      boysPickup: [],
+
+      nearDelivery: [],
+
+      farDelivery: [],
+
+      washing: [],
+
+      ironing: [],
+
+      folding: []
+
+    };
+
+    for (let i = 1; i < values.length; i++) {
+
+      const row = values[i];
+
+      const task = String(row[0]).trim();
+
+      const employee = {
+
+        id: row[1],
+
+        name: row[2],
+
+        gender: row[3]
+
+      };
+
+      switch (task) {
+
+        case "Girls Pickup":
+          schedule.girlsPickup.push(employee);
+          break;
+
+        case "Boys Pickup":
+          schedule.boysPickup.push(employee);
+          break;
+
+        case "BH1 & BH2 Delivery":
+          schedule.nearDelivery.push(employee);
+          break;
+
+        case "OMV & GIRLS Delivery":
+          schedule.farDelivery.push(employee);
+          break;
+
+        case "Washing":
+          schedule.washing.push(employee);
+          break;
+
+        case "Ironing":
+          schedule.ironing.push(employee);
+          break;
+
+        case "Folding":
+          schedule.folding.push(employee);
+          break;
+
+      }
+
+    }
+
+    return schedule;
+
+  }
 
   function finalizeSchedule() {
+
+    Logger.log("========== FINALIZER START ==========");
 
     //--------------------------------------------------------
     // Dashboard
@@ -43,8 +130,11 @@ const Finalizer = (() => {
     if (!dashboard) {
 
       return {
+
         success: false,
+
         message: "Dashboard sheet not found."
+
       };
 
     }
@@ -59,64 +149,74 @@ const Finalizer = (() => {
     if (status === STATUS.FINALIZED) {
 
       return {
+
         success: false,
-        message: "Today's schedule has already been finalized."
+
+        message:
+          "Today's schedule has already been finalized."
+
       };
 
     }
 
     //--------------------------------------------------------
-    // Read Cached Schedule
+    // Read EDITED Preview
     //--------------------------------------------------------
 
-    const cache =
-      CacheService.getScriptCache();
+    let schedule;
 
-    const cachedSchedule =
-      cache.get("TODAY_SCHEDULE");
+    try {
 
-    if (!cachedSchedule) {
+      schedule =
+        buildScheduleFromPreview();
+
+    }
+
+    catch (e) {
 
       return {
+
         success: false,
-        message: "No generated schedule found. Generate schedule first."
+
+        message: e.message
+
       };
 
     }
 
-    const schedule =
-      JSON.parse(cachedSchedule);
-
     //--------------------------------------------------------
-    // Read Today's Input
+    // Today's Input
     //--------------------------------------------------------
 
     const input =
       DailyInput.getTodayInput();
 
     //--------------------------------------------------------
+    // Load Employees & Statistics
+    //--------------------------------------------------------
+
+    EmployeeService.loadEmployees();
+
+    Statistics.loadStatistics();
+
+    Statistics.attachStatistics(
+      EmployeeService.getAllEmployees()
+    );
+
+    //--------------------------------------------------------
     // Final Schedule Sheet
     //--------------------------------------------------------
 
-    const sheet =
+    const finalSheet =
       SpreadsheetApp
         .getActiveSpreadsheet()
         .getSheetByName(
           SHEETS.FINAL_SCHEDULE
         );
 
-    if (!sheet) {
+    finalSheet.clearContents();
 
-      return {
-        success: false,
-        message: "Final_Schedule sheet not found."
-      };
-
-    }
-
-    sheet.clearContents();
-
-    sheet
+    finalSheet
       .getRange(1, 1, 1, 5)
       .setValues([[
         "Task",
@@ -135,13 +235,38 @@ const Finalizer = (() => {
 
     const rows = [];
 
+    const taskLabels = {
+
+      girlsPickup:
+        "Girls Pickup",
+
+      boysPickup:
+        "Boys Pickup",
+
+      nearDelivery:
+        "BH1 & BH2 Delivery",
+
+      farDelivery:
+        "OMV & GIRLS Delivery",
+
+      washing:
+        "Washing",
+
+      ironing:
+        "Ironing",
+
+      folding:
+        "Folding"
+
+    };
+
     Object.keys(schedule).forEach(task => {
 
       schedule[task].forEach(emp => {
 
         rows.push([
 
-          TASK_LABELS[task] || task,
+          taskLabels[task],
 
           emp.id,
 
@@ -159,7 +284,7 @@ const Finalizer = (() => {
 
     if (rows.length > 0) {
 
-      sheet
+      finalSheet
         .getRange(
           2,
           1,
@@ -171,11 +296,13 @@ const Finalizer = (() => {
     }
 
     //--------------------------------------------------------
-    // Save Assignment History
+    // Assignment History
     //--------------------------------------------------------
 
     const historyResult =
-      HistoryService.saveHistory(schedule);
+      HistoryService.saveHistory(
+        schedule
+      );
 
     if (!historyResult.success) {
 
@@ -184,8 +311,30 @@ const Finalizer = (() => {
     }
 
     //--------------------------------------------------------
-    // Save Employee Statistics
+    // Employee Statistics
     //--------------------------------------------------------
+
+    Object.keys(schedule).forEach(task => {
+
+      schedule[task].forEach(emp => {
+
+        const employee =
+          EmployeeService.getEmployee(
+            emp.id
+          );
+
+        if (employee) {
+
+          Statistics.recordAssignment(
+            employee,
+            task
+          );
+
+        }
+
+      });
+
+    });
 
     const statisticsResult =
       Statistics.saveStatistics();
@@ -200,7 +349,7 @@ const Finalizer = (() => {
     }
 
     //--------------------------------------------------------
-    // Clear Preview Sheet
+    // Clear Preview
     //--------------------------------------------------------
 
     const preview =
@@ -217,7 +366,7 @@ const Finalizer = (() => {
     }
 
     //--------------------------------------------------------
-    // Dashboard Buttons
+    // Dashboard
     //--------------------------------------------------------
 
     dashboard
@@ -231,7 +380,7 @@ const Finalizer = (() => {
       );
 
     //--------------------------------------------------------
-    // Refresh Dashboard Metrics
+    // Refresh Dashboard
     //--------------------------------------------------------
 
     DashboardService.update(
@@ -240,15 +389,17 @@ const Finalizer = (() => {
     );
 
     //--------------------------------------------------------
-    // Remove Cached Schedule
+    // Remove Cache
     //--------------------------------------------------------
 
-    cache.remove(
-      "TODAY_SCHEDULE"
-    );
+    CacheService
+      .getScriptCache()
+      .remove(
+        "TODAY_SCHEDULE"
+      );
 
     Logger.log(
-      "[INFO] Schedule finalized successfully."
+      "========== FINALIZER COMPLETE =========="
     );
 
     return {

@@ -86,107 +86,104 @@ const ScheduleWriter = (() => {
    */
   function writeSchedule(schedule) {
 
-    const ss =
-      SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-    const sheet =
-      ss.getSheetByName(
-        SHEETS.SCHEDULE_PREVIEW
-      );
+  const sheet =
+    ss.getSheetByName(
+      SHEETS.SCHEDULE_PREVIEW
+    );
 
-    if (!sheet) {
+  if (!sheet) {
 
-      Logger.log(
-        "[ERROR] Schedule Preview sheet not found."
-      );
+    Logger.log(
+      "[ERROR] Schedule Preview sheet not found."
+    );
 
-      return false;
+    return false;
 
-    }
+  }
 
-    //--------------------------------------------------------
-    // Clear previous schedule
-    //--------------------------------------------------------
+  //--------------------------------------------------------
+  // Clear previous schedule
+  //--------------------------------------------------------
 
-    sheet.clearContents();
+  sheet.clearContents();
 
-    //--------------------------------------------------------
-    // Header
-    //--------------------------------------------------------
+  //--------------------------------------------------------
+  // Header
+  //--------------------------------------------------------
 
-    sheet.getRange(1, 1, 1, 4).setValues([[
+  sheet.getRange(1,1,1,5).setValues([[
+    "Task",
+    "Employee ID",
+    "Employee Name",
+    "Gender",
+    "Date"
+  ]]);
 
-      "Task",
+  //--------------------------------------------------------
+  // Today's date
+  //--------------------------------------------------------
 
-      "Employee ID",
+  const today =
+    Utilities.formatDate(
+      new Date(),
+      Session.getScriptTimeZone(),
+      "yyyy-MM-dd"
+    );
 
-      "Employee Name",
+  //--------------------------------------------------------
+  // Build rows
+  //--------------------------------------------------------
 
-      "Date"
+  const rows = [];
 
-    ]]);
+  Object.keys(schedule).forEach(task => {
 
-    //--------------------------------------------------------
-    // Build rows
-    //--------------------------------------------------------
+    schedule[task].forEach(emp => {
 
-    const today =
-      Utilities.formatDate(
+      rows.push([
 
-        new Date(),
+        TASK_LABELS[task] || task,
 
-        Session.getScriptTimeZone(),
+        emp.id,
 
-        "yyyy-MM-dd"
+        emp.name,
 
-      );
+        emp.gender,
 
-    const rows = [];
+        today
 
-    Object.keys(schedule).forEach(task => {
-
-      schedule[task].forEach(emp => {
-
-        rows.push([
-
-          TASK_LABELS[task] || task,
-
-          emp.id,
-
-          emp.name,
-
-          today
-
-        ]);
-
-      });
+      ]);
 
     });
 
-    //--------------------------------------------------------
-    // Write rows
-    //--------------------------------------------------------
+  });
 
-    if (rows.length > 0) {
+  //--------------------------------------------------------
+  // Write rows
+  //--------------------------------------------------------
 
-      sheet
-        .getRange(
-          2,
-          1,
-          rows.length,
-          4
-        )
-        .setValues(rows);
+  if (rows.length > 0) {
 
-    }
-
-    Logger.log(
-      "[INFO] Schedule Preview written successfully."
-    );
-
-    return true;
+    sheet
+      .getRange(
+        2,
+        1,
+        rows.length,
+        5
+      )
+      .setValues(rows);
 
   }
+
+  Logger.log(
+    "[INFO] Schedule Preview written successfully."
+  );
+
+  return true;
+
+}
 
   return {
 

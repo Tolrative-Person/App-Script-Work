@@ -113,6 +113,9 @@ const Scheduler = (() => {
     //--------------------------------------------------------
 
     Statistics.loadStatistics();
+    Statistics.attachStatistics(
+      EmployeeService.getAllEmployees()
+    );
 
     //--------------------------------------------------------
     // Apply Attendance

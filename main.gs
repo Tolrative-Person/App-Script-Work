@@ -193,3 +193,7 @@ function testReset() {
   Logger.log(result);
 
 }
+
+function test() {
+  Logger.log("test");
+}

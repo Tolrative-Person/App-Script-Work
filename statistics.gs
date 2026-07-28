@@ -215,65 +215,104 @@ const Statistics = (() => {
   }
 
   /**
-   * ----------------------------------------------------------
-   * Save Statistics
-   * ----------------------------------------------------------
-   */
-  function saveStatistics() {
+ * ----------------------------------------------------------
+ * Save Statistics
+ * ----------------------------------------------------------
+ */
+function saveStatistics() {
 
-    const rows = [];
+  Logger.log("========== SAVING EMPLOYEE STATISTICS ==========");
 
-    Object.keys(statisticsMap).forEach(employeeId => {
+  const rows = [];
 
-      const s =
-        statisticsMap[employeeId];
+  Object.keys(statisticsMap).forEach(employeeId => {
 
-      rows.push({
+    const s = statisticsMap[employeeId];
 
-        "Employee ID":
-          employeeId,
+    rows.push({
 
-        "Total Assignments":
-          s.totalAssignments,
+      "Employee ID": employeeId,
 
-        "Pickup":
-          s.pickup,
+      "Total Assignments": Number(s.totalAssignments) || 0,
 
-        "Delivery":
-          s.delivery,
+      "Pickup": Number(s.pickup) || 0,
 
-        "Washing":
-          s.washing,
+      "Delivery": Number(s.delivery) || 0,
 
-        "Ironing":
-          s.ironing,
+      "Washing": Number(s.washing) || 0,
 
-        "Folding":
-          s.folding,
+      "Ironing": Number(s.ironing) || 0,
 
-        "Difficulty Score":
-          s.difficultyScore,
+      "Folding": Number(s.folding) || 0,
 
-        "Last Task":
-          s.lastTask,
+      "Difficulty Score": Number(s.difficultyScore) || 0,
 
-        "Last Assigned Date":
-          s.lastAssignedDate
+      "Last Task": s.lastTask || "",
 
-      });
+      "Last Assigned Date": s.lastAssignedDate || ""
 
     });
 
-    return SheetManager.writeObjects(
+  });
 
-      SHEETS.EMPLOYEE_STATISTICS,
+  Logger.log(
+    "[INFO] Statistics Rows : " + rows.length
+  );
 
-      rows
+  Logger.log(
+    JSON.stringify(rows, null, 2)
+  );
 
+  if (rows.length === 0) {
+
+    Logger.log(
+      "[ERROR] No statistics available to save."
     );
+
+    return {
+
+      success: false,
+
+      message: "Statistics map is empty."
+
+    };
 
   }
 
+  const result =
+    SheetManager.writeObjects(
+      SHEETS.EMPLOYEE_STATISTICS,
+      rows
+    );
+
+  Logger.log(
+    "[INFO] SheetManager Result : " +
+    JSON.stringify(result)
+  );
+
+  if (result && result.success === false) {
+
+    Logger.log(
+      "[ERROR] Statistics save failed."
+    );
+
+    return result;
+
+  }
+
+  Logger.log(
+    "========== EMPLOYEE STATISTICS SAVED =========="
+  );
+
+  return {
+
+    success: true,
+
+    message: "Employee statistics saved successfully."
+
+  };
+
+}
   /**
    * ----------------------------------------------------------
    * Public API
