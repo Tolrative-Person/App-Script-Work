@@ -1,1 +1,34 @@
+Project Description
+The Smart Laundry Workforce Scheduling and Management System is a Google Sheets and Google Apps Script–based automation platform designed to streamline the daily assignment of employees in a commercial laundry environment. The system automatically generates optimized schedules based on employee skills, attendance, gender-specific task requirements, workload balancing, operational constraints, and daily order volume. Supervisors can review and manually modify generated schedules before finalization, after which assignment history and employee performance statistics are permanently recorded.
 
+Dashboard
+        │
+        ▼
+Scheduler
+        │
+        ▼
+Assignment Engine
+        │
+        ├── EmployeeService
+        ├── AttendanceService
+        ├── Statistics
+        ├── HistoryService
+        ├── Validation
+        ├── SettingsManager
+        └── ScheduleWriter
+                │
+                ▼
+Schedule Preview
+                │
+      (Supervisor edits)
+                │
+                ▼
+Finalizer
+                │
+                ▼
+Final Schedule
+Assignment History
+Employee Statistics
+Dashboard
+
+It automates the daily allocation of laundry staff to operational tasks while ensuring fairness, skill compatibility, attendance compliance, and operational efficiency. The system significantly reduces manual scheduling effort, minimizes human error, and maintains historical records for performance tracking and future workload balancing.
