@@ -8,6 +8,8 @@ function resetSystem() {
   dashboard.getRange("H2").setValue("NO");
   dashboard.getRange("I2").setValue("Ready");
   dashboard.getRange("J2").clearContent();
+  dashboard.getRange("K2").setValue("");
+  dashboard.getRange("L2").clearContent();
 
   // Schedule Preview
   const preview = ss.getSheetByName(SHEETS.SCHEDULE_PREVIEW);

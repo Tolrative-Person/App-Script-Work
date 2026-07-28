@@ -184,7 +184,7 @@ const Validation = (() => {
   function validateBH2Delivery(dayContext) {
 
     const required =
-      Rules.calculateNearDeliveryRequirement(dayContext);
+      Rules.calculateBHDeliveryRequirement(dayContext);
 
     const females =
       EmployeeService.getFemaleDeliveryCandidates().length;
@@ -223,7 +223,7 @@ const Validation = (() => {
   function validateOMVDelivery(dayContext) {
 
     const required =
-      Rules.calculateFarDeliveryRequirement(dayContext);
+      Rules.calculateOMVDeliveryRequirement(dayContext);
 
     const females =
       EmployeeService.getFemaleDeliveryCandidates().length;

@@ -195,75 +195,67 @@ Logger.log(
       NEAR DELIVERY
     =========================================================*/
 
-    const nearDeliveryRequirement =
-      Rules.calculateNearDeliveryRequirement(input);
+    /*=========================================================
+  BH DELIVERY
+=========================================================*/
 
-    const nearFemale =
-      assign(
+const bhDeliveryRequirement =
+  Rules.calculateBHDeliveryRequirement(input);
 
-        TASKS.NEAR_DELIVERY,
+const bhFemale =
+  assign(
+    TASKS.NEAR_DELIVERY,
+    EmployeeService.getFemaleDeliveryCandidates(),
+    bhDeliveryRequirement.female
+  );
 
-        EmployeeService.getFemaleDeliveryCandidates(),
+const bhMale =
+  assign(
+    TASKS.NEAR_DELIVERY,
+    EmployeeService.getMaleDeliveryCandidates(),
+    bhDeliveryRequirement.male
+  );
 
-        nearDeliveryRequirement.female
+schedule.nearDelivery = [
 
-      );
+  ...bhFemale,
 
-    const nearMale =
-      assign(
+  ...bhMale
 
-        TASKS.NEAR_DELIVERY,
-
-        EmployeeService.getMaleDeliveryCandidates(),
-
-        nearDeliveryRequirement.male
-
-      );
-
-    schedule.nearDelivery = [
-
-      ...nearFemale,
-
-      ...nearMale
-
-    ];
+];
 
     /*=========================================================
       FAR DELIVERY
     =========================================================*/
 
-    const farDeliveryRequirement =
-      Rules.calculateFarDeliveryRequirement(input);
+    /*=========================================================
+  OMV DELIVERY
+=========================================================*/
 
-    const farFemale =
-      assign(
+const omvDeliveryRequirement =
+  Rules.calculateOMVDeliveryRequirement(input);
 
-        TASKS.FAR_DELIVERY,
+const omvFemale =
+  assign(
+    TASKS.FAR_DELIVERY,
+    EmployeeService.getFemaleDeliveryCandidates(),
+    omvDeliveryRequirement.female
+  );
 
-        EmployeeService.getFemaleDeliveryCandidates(),
+const omvMale =
+  assign(
+    TASKS.FAR_DELIVERY,
+    EmployeeService.getMaleDeliveryCandidates(),
+    omvDeliveryRequirement.male
+  );
 
-        farDeliveryRequirement.female
+schedule.farDelivery = [
 
-      );
+  ...omvFemale,
 
-    const farMale =
-      assign(
+  ...omvMale
 
-        TASKS.FAR_DELIVERY,
-
-        EmployeeService.getMaleDeliveryCandidates(),
-
-        farDeliveryRequirement.male
-
-      );
-
-    schedule.farDelivery = [
-
-      ...farFemale,
-
-      ...farMale
-
-    ];
+];
 
     /*=========================================================
       IRONING

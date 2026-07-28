@@ -167,38 +167,61 @@ const SheetManager = (() => {
    * @param {Array[]} values
    * @returns {Object}
    */
-  function writeSheet(sheetName, values) {
+  /**
+ * Overwrites sheet with 2D array.
+ *
+ * @param {string} sheetName
+ * @param {Array[]} values
+ * @returns {Object}
+ */
+function writeSheet(sheetName, values) {
 
-    const sheet = getSheet(sheetName);
+  const sheet = getSheet(sheetName);
 
-    if (!sheet) {
+  if (!sheet) {
 
-      return failure(`Sheet '${sheetName}' not found.`);
-
-    }
-
-    sheet.clearContents();
-
-    if (values.length > 0) {
-
-      sheet
-        .getRange(
-          1,
-          1,
-          values.length,
-          values[0].length
-        )
-        .setValues(values);
-
-    }
-
-    invalidateCache(sheetName);
-
-    log(LOG.INFO, `${sheetName} written successfully`);
-
-    return success();
+    return failure(`Sheet '${sheetName}' not found.`);
 
   }
+
+  const lastRow = sheet.getLastRow();
+  const lastColumn = sheet.getLastColumn();
+
+  // Clear only existing data
+  if (lastRow > 0 && lastColumn > 0) {
+
+    sheet
+      .getRange(
+        1,
+        1,
+        lastRow,
+        lastColumn
+      )
+      .clearContent();
+
+  }
+
+  // Write new values
+  if (values.length > 0) {
+
+    sheet
+      .getRange(
+        1,
+        1,
+        values.length,
+        values[0].length
+      )
+      .setValues(values);
+
+  }
+
+  invalidateCache(sheetName);
+
+  log(LOG.INFO, `${sheetName} written successfully`);
+
+  return success();
+
+}
 
   /**
    * Writes array of objects.

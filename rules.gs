@@ -183,9 +183,9 @@ const Rules = (() => {
 
     calculateBoysPickupRequirement,
 
-    calculateNearDeliveryRequirement,
+    calculateBHDeliveryRequirement,
 
-    calculateFarDeliveryRequirement
+    calculateOMVDeliveryRequirement
 
   };
 
