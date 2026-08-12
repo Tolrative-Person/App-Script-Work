@@ -32,3 +32,42 @@ Employee Statistics
 Dashboard
 
 It automates the daily allocation of laundry staff to operational tasks while ensuring fairness, skill compatibility, attendance compliance, and operational efficiency. The system significantly reduces manual scheduling effort, minimizes human error, and maintains historical records for performance tracking and future workload balancing.
+
+->
+An automated system built for Google Sheets to effortlessly handle employee scheduling, shift tracking, attendance, and analytics.
+
+🌟 What is this?
+The Workforce Management System is an all-in-one tool designed to streamline team operations directly inside Google Sheets. It automates the complex and time-consuming parts of managing a workforce, such as planning schedules, tracking attendance, and ensuring fairness in shift assignments.
+Automated Scheduling: Automatically generates and writes schedules using built-in assignment engines and custom scheduling rules.
+Attendance & Tracking: Easily logs daily inputs, monitors attendance, and maintains a complete history of employee logs.  
+No Complex Software Required: Runs right inside Google Workspace, meaning no heavy installations or complicated setup wizards are needed for your day-to-day use. 
+
+🚀 How to Use It
+This project is built using Google Apps Script (.gs files) to power a Google Sheet.
+
+Option A: If your sheet is already linked
+Open your team's designated Google Sheet.
+Look at the top menu bar and click on the custom Menu option created for the system.
+Select the action you want to perform (e.g., generate schedule, run analytics, or reset data) and follow any prompts!
+
+Option B: If you are setting up the project from scratch (For administrators/developers)
+Download this project by clicking the green Code button at the top right, then click Download ZIP.
+Unzip the downloaded folder on your computer.
+Open a new or existing Google Sheet, click on Extensions in the top menu, and select Apps Script.
+Upload or copy-paste the code files (such as main.gs, scheduler.gs, Actions.gs, etc.) into your Apps Script project.
+Save your project, reload your Google Sheet, and the custom management tools will appear in your menu bar!
+
+🖼️ See It in Action
+
+------------------
+
+❓ Frequently Asked Questions (FAQ)
+
+Do I need to install anything on my computer?
+Answer: No, everything runs directly in your web browser through Google Sheets and Google Apps Script.
+
+Is my company data safe?
+Answer: Yes, all data lives securely within your own Google Drive and your designated Google Sheet.
+
+Something isn't working or a script error popped up! What do I do?
+Answer: Double-check your daily inputs or configuration settings in the sheet. If problems persist, please go to the Issues tab above and describe what went wrong so it can be fixed.
